@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamVault — Unlock Every Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     DESIGN SYSTEM
+  ============================================ */
+  :root {
+    --black: #050507;
+    --deep: #0b0b0f;
+    --surface: #111118;
+    --card: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --gold: #e8b86d;
+    --gold-light: #f5d08a;
+    --gold-dim: rgba(232,184,109,0.15);
+    --white: #f4f2ee;
+    --muted: #8a8894;
+    --faint: #3d3c47;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 3px; }
+
+  /* ============================================
+     UTILITY
+  ============================================ */
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .text-gold { color: var(--gold); }
+  .text-muted { color: var(--muted); }
+
+  /* ============================================
+     NAV
+  ============================================ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 0;
+    transition: background 0.4s, padding 0.3s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(5,5,7,0.85);
+    backdrop-filter: blur(20px);
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+  .nav-links {
+    display: flex; align-items: center; gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--black) !important;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-weight: 600 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; transform: translateY(-1px); }
+  .nav-mobile-toggle { display: none; background: none; border: none; cursor: pointer; }
+
+  /* ============================================
+     HERO
+  ============================================ */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(232,184,109,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 50%, rgba(100,80,200,0.06) 0%, transparent 60%),
+      linear-gradient(180deg, #050507 0%, #0b0b0f 100%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, black 30%, transparent 80%);
+  }
+  /* Cinematic film strip effect */
+  .film-strip {
+    position: absolute; right: -40px; top: 0; bottom: 0;
+    width: 420px;
+    display: flex; flex-direction: column; gap: 4px;
+    z-index: 1;
+    opacity: 0.55;
+    mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
+    overflow: hidden;
+  }
+  .strip-col {
+    display: flex; flex-direction: column; gap: 4px;
+    animation: stripScroll 30s linear infinite;
+  }
+  .strip-col:nth-child(2) { animation-direction: reverse; animation-duration: 25s; }
+  .strip-col:nth-child(3) { animation-duration: 35s; }
+  @keyframes stripScroll {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+  .strip-item {
+    width: 130px; height: 80px; border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden; flex-shrink: 0;
+  }
+  .strip-item-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: flex-end; padding: 8px;
+  }
+  .strip-label {
+    font-size: 9px; color: var(--muted); font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  /* gradient cards */
+  .strip-item:nth-child(1) .strip-item-inner { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+  .strip-item:nth-child(2) .strip-item-inner { background: linear-gradient(135deg, #2d1b1b 0%, #1a0f0f 100%); }
+  .strip-item:nth-child(3) .strip-item-inner { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+  .strip-item:nth-child(4) .strip-item-inner { background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); }
+  .strip-item:nth-child(5) .strip-item-inner { background: linear-gradient(135deg, #1b2838 0%, #171a21 100%); }
+  .strip-item:nth-child(6) .strip-item-inner { background: linear-gradient(135deg, #2c1654 0%, #0d0d0d 100%); }
+  .strip-item:nth-child(7) .strip-item-inner { background: linear-gradient(135deg, #1a2a1a 0%, #0d1f0d 100%); }
+  .strip-item:nth-child(8) .strip-item-inner { background: linear-gradient(135deg, #3a1c1c 0%, #1a0a0a 100%); }
+  .strip-item:nth-child(9) .strip-item-inner { background: linear-gradient(135deg, #1c1c3a 0%, #0a0a1a 100%); }
+  .strip-item:nth-child(10) .strip-item-inner { background: linear-gradient(135deg, #2a1a0a 0%, #1a0f05 100%); }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 680px;
+    padding-top: 80px;
+    animation: heroReveal 1s ease-out both;
+  }
+  @keyframes heroReveal {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(232,184,109,0.3);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    animation: heroReveal 1s ease-out 0.1s both;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+    animation: heroReveal 1s ease-out 0.2s both;
+  }
+  .hero h1 em {
+    font-style: italic; color: var(--gold);
+    font-weight: 400;
+  }
+  .hero-sub {
+    font-size: 18px; color: var(--muted); line-height: 1.7;
+    max-width: 520px; margin-bottom: 40px;
+    font-weight: 300;
+    animation: heroReveal 1s ease-out 0.3s both;
+  }
+  .hero-form {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    animation: heroReveal 1s ease-out 0.4s both;
+    margin-bottom: 40px;
+  }
+  .hero-input {
+    flex: 1; min-width: 260px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-hover);
+    border-radius: 50px;
+    padding: 16px 24px;
+    color: var(--white);
+    font-family: var(--font-body); font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .hero-input::placeholder { color: var(--muted); }
+  .hero-input:focus { border-color: var(--gold); background: rgba(255,255,255,0.09); }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    border: none; border-radius: 50px;
+    padding: 16px 32px;
+    font-family: var(--font-body); font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(232,184,109,0.35);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .hero-note {
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; gap: 16px;
+    animation: heroReveal 1s ease-out 0.5s both;
+  }
+  .hero-note span { display: flex; align-items: center; gap: 5px; }
+  .hero-note span::before { content: '✓'; color: var(--gold); font-weight: 600; }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+  .scroll-hint span { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+  .scroll-arrow { width: 20px; height: 20px; border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(45deg) translateY(-4px); }
+
+  /* ============================================
+     STATS / SOCIAL PROOF
+  ============================================ */
+  .stats {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 0;
+  }
+  .stats-inner {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 24px; text-align: center;
+  }
+  .stat-item { padding: 16px; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 52px; font-weight: 300;
+    color: var(--gold); line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label { font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: 0.02em; }
+  .stat-divider { width: 1px; background: var(--border); display: none; }
+
+  /* Testimonials */
+  .testimonials { padding: 80px 0; }
+  .section-label {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-label span {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .section-label::before, .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.5vw, 52px);
+    font-weight: 300; line-height: 1.15;
+    text-align: center; margin-bottom: 56px;
+    letter-spacing: -0.01em;
+  }
+  .testimonials-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .testimonial-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .testimonial-card::before {
+    content: ''; position: absolute;
+    inset: 0; background: linear-gradient(135deg, var(--gold-dim) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .testimonial-card:hover { border-color: rgba(232,184,109,0.25); transform: translateY(-4px); }
+  .testimonial-card:hover::before { opacity: 1; }
+  .stars { color: var(--gold); font-size: 14px; letter-spacing: 2px; margin-bottom: 14px; }
+  .testimonial-text { font-size: 15px; color: rgba(244,242,238,0.8); line-height: 1.7; margin-bottom: 20px; font-weight: 300; }
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+  .author-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--faint), var(--card));
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--gold);
+  }
+  .author-info { display: flex; flex-direction: column; }
+  .author-name { font-size: 14px; font-weight: 500; color: var(--white); }
+  .author-plan { font-size: 12px; color: var(--muted); }
+
+  /* ============================================
+     FEATURES
+  ============================================ */
+  .features { padding: 100px 0; background: var(--deep); }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
+    border-radius: var(--radius-lg); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .feature-card {
+    background: var(--surface);
+    padding: 44px;
+    display: flex; gap: 24px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .feature-card:hover { background: var(--card); }
+  .feature-icon {
+    width: 52px; height: 52px; flex-shrink: 0;
+    border-radius: var(--radius);
+    background: var(--gold-dim);
+    border: 1px solid rgba(232,184,109,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .feature-body h3 {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 400; margin-bottom: 8px;
+    color: var(--white);
+  }
+  .feature-body p { font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+  .feature-tag {
+    position: absolute; top: 20px; right: 20px;
+    background: var(--gold-dim); border: 1px solid rgba(232,184,109,0.2);
+    color: var(--gold); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 50px;
+  }
+
+  /* ============================================
+     CONTENT SHOWCASE
+  ============================================ */
+  .showcase { padding: 100px 0; }
+  .category-tabs {
+    display: flex; gap: 6px; margin-bottom: 32px;
+    overflow-x: auto; padding-bottom: 4px;
+  }
+  .category-tabs::-webkit-scrollbar { height: 2px; }
+  .tab-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 20px;
+    border-radius: 50px; font-family: var(--font-body);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--gold); border-color: var(--gold);
+    color: var(--black);
+  }
+  .content-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  }
+  .content-card {
+    border-radius: var(--radius);
+    overflow: hidden; position: relative; cursor: pointer;
+    aspect-ratio: 2/3;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .content-card:hover { transform: scale(1.04); z-index: 2; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .content-card:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .content-poster {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+  }
+  .poster-g1 { background: linear-gradient(180deg, #1a0533 0%, #0f0219 40%, #2d1b69 100%); }
+  .poster-g2 { background: linear-gradient(180deg, #0d1b2a 0%, #1b2a4a 50%, #162033 100%); }
+  .poster-g3 { background: linear-gradient(180deg, #1a1000 0%, #2d1f00 50%, #1a0f00 100%); }
+  .poster-g4 { background: linear-gradient(160deg, #0f1923 0%, #1a2938 50%, #0b1320 100%); }
+  .poster-g5 { background: linear-gradient(160deg, #1f0000 0%, #3a0000 50%, #1a0000 100%); }
+  .poster-g6 { background: linear-gradient(160deg, #001f0f 0%, #00331a 50%, #001a0f 100%); }
+  .poster-g7 { background: linear-gradient(160deg, #0f0f1f 0%, #1a1a33 50%, #0a0a18 100%); }
+  .poster-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--gold); color: var(--black);
+    font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+  }
+  .poster-meta { position: relative; z-index: 1; }
+  .poster-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .content-card:first-child .poster-title { font-family: var(--font-display); font-size: 22px; font-weight: 400; }
+  .poster-info { font-size: 11px; color: rgba(255,255,255,0.5); display: flex; gap: 8px; }
+  .poster-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.75) 30%, transparent 70%);
+  }
+  /* cinematic shapes in posters */
+  .poster-shape {
+    position: absolute; border-radius: 50%;
+    filter: blur(30px); opacity: 0.4;
+  }
+
+  /* ============================================
+     PRICING
+  ============================================ */
+  .pricing { padding: 100px 0; background: var(--deep); }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    align-items: start;
+  }
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .price-card:hover { transform: translateY(-4px); }
+  .price-card.featured {
+    border-color: rgba(232,184,109,0.4);
+    background: linear-gradient(160deg, rgba(232,184,109,0.05) 0%, var(--surface) 60%);
+    transform: scale(1.04);
+  }
+  .price-card.featured:hover { transform: scale(1.04) translateY(-4px); }
+  .popular-badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--black);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 16px; border-radius: 50px;
+    white-space: nowrap;
+  }
+  .price-name {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .price-amount {
+    font-family: var(--font-display);
+    font-size: 60px; font-weight: 300; line-height: 1;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .price-amount sup { font-size: 24px; vertical-align: top; margin-top: 12px; font-weight: 400; }
+  .price-period { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .price-features { list-style: none; margin-bottom: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .price-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: rgba(244,242,238,0.75);
+  }
+  .price-features li::before { content: '✓'; color: var(--gold); font-weight: 600; flex-shrink: 0; }
+  .price-features li.disabled { color: var(--faint); }
+  .price-features li.disabled::before { content: '–'; color: var(--faint); }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    color: var(--white);
+    border-radius: 50px; padding: 14px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .price-card.featured .btn-secondary {
+    background: var(--gold); border-color: var(--gold); color: var(--black);
+  }
+  .price-card.featured .btn-secondary:hover { background: var(--gold-light); }
+  .pricing-note { text-align: center; margin-top: 32px; font-size: 13px; color: var(--muted); }
+
+  /* ============================================
+     FAQ
+  ============================================ */
+  .faq { padding: 100px 0; }
+  .faq-list { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
+  .faq-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .faq-item.open { border-color: rgba(232,184,109,0.25); }
+  .faq-question {
+    width: 100%; background: none; border: none;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 24px; cursor: pointer; text-align: left;
+    color: var(--white); font-family: var(--font-body);
+    font-size: 16px; font-weight: 500; gap: 16px;
+    transition: color 0.2s;
+  }
+  .faq-question:hover { color: var(--gold); }
+  .faq-icon {
+    width: 26px; height: 26px; flex-shrink: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: transform 0.3s, background 0.2s;
+    color: var(--muted);
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--gold-dim); border-color: rgba(232,184,109,0.3); color: var(--gold); }
+  .faq-answer {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+    padding: 0 24px;
+  }
+  .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 22px; }
+  .faq-answer p { font-size: 14px; color: var(--muted); line-height: 1.75; font-weight: 300; }
+
+  /* ============================================
+     FINAL CTA
+  ============================================ */
+  .final-cta {
+    padding: 120px 0;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(232,184,109,0.08) 0%, transparent 70%);
+    border-top: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .final-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, black, transparent);
+  }
+  .final-cta-content { position: relative; z-index: 1; }
+  .urgency-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,184,109,0.1); border: 1px solid rgba(232,184,109,0.25);
+    border-radius: 50px; padding: 7px 18px; margin-bottom: 28px;
+    font-size: 13px; color: var(--gold); font-weight: 500;
+  }
+  .final-cta h2 {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 300; line-height: 1.1;
+    margin-bottom: 20px; letter-spacing: -0.01em;
+  }
+  .final-cta p { font-size: 17px; color: var(--muted); margin-bottom: 44px; font-weight: 300; }
+  .final-form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .final-form .hero-input { max-width: 320px; }
+  .final-note { font-size: 13px; color: var(--faint); }
+
+  /* ============================================
+     FOOTER
+  ============================================ */
+  footer {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    padding: 56px 0 36px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px; margin-bottom: 48px;
+  }
+  .footer-brand p { font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.7; max-width: 280px; font-weight: 300; }
+  .footer-col h4 {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col a { font-size: 14px; color: var(--faint); text-decoration: none; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-bottom p { font-size: 13px; color: var(--faint); }
+
+  /* ============================================
+     SCROLL ANIMATIONS
+  ============================================ */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ============================================
+     RESPONSIVE
+  ============================================ */
+  @media (max-width: 1024px) {
+    .content-grid { grid-template-columns: repeat(4, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-mobile-toggle { display: block; }
+    .film-strip { display: none; }
+    .stats-inner { grid-template-columns: repeat(2, 1fr); }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .content-grid { grid-template-columns: repeat(3, 1fr); }
+    .content-card:first-child { grid-column: span 3; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .price-card.featured { transform: none; }
+    .price-card.featured:hover { transform: translateY(-4px); }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    .hero-form { flex-direction: column; }
+    .hero-input { min-width: unset; }
+    .btn-primary { width: 100%; text-align: center; }
+  }
+  @media (max-width: 480px) {
+    .stats-inner { grid-template-columns: 1fr 1fr; }
+    .content-grid { grid-template-columns: repeat(2, 1fr); }
+    .content-card:first-child { grid-column: span 2; }
+    .footer-top { grid-template-columns: 1fr; }
+    .hero-note { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav" role="navigation" aria-label="Main navigation">
+  <div class="container nav-inner">
+    <a href="#" class="logo" aria-label="StreamVault Home">Stream<span>Vault</span></a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#showcase">Browse</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#" class="nav-cta">Start Free Trial</a></li>
+    </ul>
+    <button class="nav-mobile-toggle" aria-label="Toggle menu" onclick="toggleMenu()">
+      <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
+        <rect width="22" height="2" rx="1" fill="#f4f2ee"/>
+        <rect y="7" width="16" height="2" rx="1" fill="#f4f2ee"/>
+        <rect y="14" width="22" height="2" rx="1" fill="#f4f2ee"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" aria-label="Hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <!-- Film strip decoration -->
+  <div class="film-strip" aria-hidden="true">
+    <div class="strip-col">
+      <div class="strip-item"><div class="strip-item-inner poster-g1"><span class="strip-label">Drama</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g2"><span class="strip-label">Sci-Fi</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g3"><span class="strip-label">Action</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g4"><span class="strip-label">Thriller</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g5"><span class="strip-label">Horror</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g6"><span class="strip-label">Comedy</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g1"><span class="strip-label">Drama</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g2"><span class="strip-label">Sci-Fi</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g3"><span class="strip-label">Action</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g4"><span class="strip-label">Thriller</span></div></div>
+    </div>
+    <div class="strip-col">
+      <div class="strip-item"><div class="strip-item-inner poster-g5"><span class="strip-label">Romance</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g6"><span class="strip-label">Fantasy</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g7"><span class="strip-label">Crime</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g1"><span class="strip-label">Sport</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g2"><span class="strip-label">History</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g3"><span class="strip-label">Docs</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g5"><span class="strip-label">Romance</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g6"><span class="strip-label">Fantasy</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g7"><span class="strip-label">Crime</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g1"><span class="strip-label">Sport</span></div></div>
+    </div>
+    <div class="strip-col">
+      <div class="strip-item"><div class="strip-item-inner poster-g4"><span class="strip-label">Anime</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g3"><span class="strip-label">Mystery</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g2"><span class="strip-label">Kids</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g7"><span class="strip-label">War</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g5"><span class="strip-label">Western</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g6"><span class="strip-label">Musical</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g4"><span class="strip-label">Anime</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g3"><span class="strip-label">Mystery</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g2"><span class="strip-label">Kids</span></div></div>
+      <div class="strip-item"><div class="strip-item-inner poster-g7"><span class="strip-label">War</span></div></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Now Streaming · 40,000+ Titles
+      </div>
+      <h1>Every story,<br><em>endlessly</em> yours.</h1>
+      <p class="hero-sub">
+        Unlock a universe of cinema and series. Stream in stunning 4K, download for offline bliss, and discover what moves you — all in one seamless experience.
+      </p>
+      <div class="hero-form">
+        <label for="hero-email" class="sr-only">Enter your email</label>
+        <input
+          type="email" id="hero-email"
+          class="hero-input"
+          placeholder="Enter your email address"
+          aria-label="Email address"
+        >
+        <button class="btn-primary" onclick="handleCTA(event)">Get Started Free →</button>
+      </div>
+      <p class="hero-note">
+        <span>No credit card required</span>
+        <span>Cancel anytime</span>
+        <span>30-day free trial</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="scroll-hint" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" aria-label="Platform statistics">
+  <div class="container">
+    <div class="stats-inner">
+      <div class="stat-item reveal">
+        <div class="stat-num">48M+</div>
+        <div class="stat-label">Active subscribers</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-num">40K+</div>
+        <div class="stat-label">Films &amp; series</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-num">190+</div>
+        <div class="stat-label">Countries &amp; territories</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-3">
+        <div class="stat-num">4K</div>
+        <div class="stat-label">Ultra HD streaming</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials" aria-label="User testimonials">
+  <div class="container">
+    <div class="section-label"><span>What members say</span></div>
+    <h2 class="section-title reveal">Trusted by millions<br><em style="font-style:italic;color:var(--gold)">worldwide</em></h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"The recommendations are uncannily accurate. It feels like the platform genuinely understands my taste — I've discovered some of my all-time favourite films through StreamVault."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">S</div>
+          <div class="author-info">
+            <span class="author-name">Sofia Andersson</span>
+            <span class="author-plan">Premium member · 2 years</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"I travel constantly for work. The offline download feature is a lifesaver — I have an entire season downloaded before I even board. Flawless experience every time."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">M</div>
+          <div class="author-info">
+            <span class="author-name">Marcus Chen</span>
+            <span class="author-plan">Ultimate member · 3 years</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"My family has completely different tastes — my kids, my partner, and I. The personalised profiles mean we each have a home screen that actually makes sense. No fighting over queues."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div class="author-info">
+            <span class="author-name">Priya Nair</span>
+            <span class="author-plan">Family member · 18 months</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features" aria-label="Platform features">
+  <div class="container">
+    <div class="section-label"><span>Why StreamVault</span></div>
+    <h2 class="section-title reveal">Everything you need,<br>nothing you don't</h2>
+    <div class="features-grid reveal">
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">📱</div>
+        <div class="feature-body">
+          <h3>Watch Anywhere</h3>
+          <p>From your 85-inch OLED to your morning commute. Stream seamlessly across TV, laptop, tablet, and phone — your progress syncs instantly everywhere.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">✨</div>
+        <div class="feature-body">
+          <h3>AI Recommendations</h3>
+          <p>Our adaptive engine studies your viewing patterns to surface content that genuinely resonates — not just what's trending, but what's perfect for you, right now.</p>
+        </div>
+        <div class="feature-tag">New</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">⬇️</div>
+        <div class="feature-body">
+          <h3>Offline Viewing</h3>
+          <p>Download entire seasons before you fly. Watch in caves, on planes, during outages — your library travels with you, no signal required.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">👤</div>
+        <div class="feature-body">
+          <h3>Multiple Profiles</h3>
+          <p>Up to 6 individual profiles, each with its own watch history, recommendations, and PIN-protected access. Your feed is yours alone.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">🎬</div>
+        <div class="feature-body">
+          <h3>4K + Dolby Atmos</h3>
+          <p>Cinema-grade visuals and spatial audio at home. Every compatible title streams at 4K Ultra HD with Dolby Vision HDR and immersive Atmos sound.</p>
+        </div>
+        <div class="feature-tag">Premium</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">🌍</div>
+        <div class="feature-body">
+          <h3>40+ Languages</h3>
+          <p>Subtitles and audio dubs in over 40 languages. Experience world cinema the way it was meant to be — or discover it fresh in your own tongue.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase" id="showcase" aria-label="Content library">
+  <div class="container">
+    <div class="section-label"><span>Explore the vault</span></div>
+    <h2 class="section-title reveal">Thousands of stories<br>waiting to be found</h2>
+    <div class="category-tabs reveal" role="tablist" aria-label="Content categories">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab(this)">Trending Now</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(this)">New Releases</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(this)">Top Picks</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(this)">Exclusive Originals</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(this)">Award Winners</button>
+    </div>
+    <div class="content-grid reveal">
+      <!-- Featured large -->
+      <div class="content-card" tabindex="0" aria-label="Eclipse Protocol - Original Series">
+        <div class="content-poster poster-g1">
+          <div class="poster-shape" style="width:180px;height:180px;background:rgba(120,60,200,0.5);top:-40px;right:-40px;"></div>
+          <div class="poster-shape" style="width:120px;height:120px;background:rgba(232,184,109,0.2);bottom:60px;left:20px;"></div>
+          <div class="poster-overlay"></div>
+          <span class="poster-badge">Original</span>
+          <div class="poster-meta">
+            <div class="poster-title">Eclipse Protocol</div>
+            <div class="poster-info"><span>2024</span><span>Sci-Fi</span><span>Season 1</span></div>
+          </div>
+        </div>
+      </div>
+      <!-- Regular cards -->
+      <div class="content-card" tabindex="0" aria-label="The Burning Hour">
+        <div class="content-poster poster-g2">
+          <div class="poster-shape" style="width:100px;height:100px;background:rgba(60,100,200,0.4);top:10px;right:5px;"></div>
+          <div class="poster-overlay"></div>
+          <div class="poster-meta">
+            <div class="poster-title">The Burning Hour</div>
+            <div class="poster-info"><span>Thriller</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card" tabindex="0" aria-label="Desert Kings">
+        <div class="content-poster poster-g3">
+          <div class="poster-shape" style="width:80px;height:80px;background:rgba(200,140,40,0.4);top:15px;left:10px;"></div>
+          <div class="poster-overlay"></div>
+          <span class="poster-badge">New</span>
+          <div class="poster-meta">
+            <div class="poster-title">Desert Kings</div>
+            <div class="poster-info"><span>Drama</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card" tabindex="0" aria-label="Cold Meridian">
+        <div class="content-poster poster-g4">
+          <div class="poster-shape" style="width:90px;height:90px;background:rgba(40,120,180,0.4);bottom:30px;right:5px;"></div>
+          <div class="poster-overlay"></div>
+          <div class="poster-meta">
+            <div class="poster-title">Cold Meridian</div>
+            <div class="poster-info"><span>Crime</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card" tabindex="0" aria-label="Void Runner">
+        <div class="content-poster poster-g5">
+          <div class="poster-shape" style="width:100px;height:100px;background:rgba(200,40,40,0.4);top:5px;right:10px;"></div>
+          <div class="poster-overlay"></div>
+          <span class="poster-badge">Top 10</span>
+          <div class="poster-meta">
+            <div class="poster-title">Void Runner</div>
+            <div class="poster-info"><span>Action</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card" tabindex="0" aria-label="The Glass Orchard">
+        <div class="content-poster poster-g6">
+          <div class="poster-shape" style="width:80px;height:80px;background:rgba(40,160,80,0.4);top:10px;left:15px;"></div>
+          <div class="poster-overlay"></div>
+          <div class="poster-meta">
+            <div class="poster-title">The Glass Orchard</div>
+            <div class="poster-info"><span>Romance</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card" tabindex="0" aria-label="Neon Dynasty">
+        <div class="content-poster poster-g7">
+          <div class="poster-shape" style="width:90px;height:90px;background:rgba(80,80,200,0.4);bottom:20px;right:10px;"></div>
+          <div class="poster-overlay"></div>
+          <span class="poster-badge">Original</span>
+          <div class="poster-meta">
+            <div class="poster-title">Neon Dynasty</div>
+            <div class="poster-info"><span>Anime</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing" aria-label="Pricing plans">
+  <div class="container">
+    <div class="section-label"><span>Simple pricing</span></div>
+    <h2 class="section-title reveal">Choose your<br><em style="font-style:italic;color:var(--gold)">experience</em></h2>
+    <div class="pricing-grid reveal">
+      <!-- Basic -->
+      <div class="price-card">
+        <div class="price-name">Essential</div>
+        <div class="price-amount"><sup>$</sup>8</div>
+        <div class="price-period">per month · billed monthly</div>
+        <ul class="price-features">
+          <li>Full library access</li>
+          <li>HD 1080p streaming</li>
+          <li>1 screen at a time</li>
+          <li>2 user profiles</li>
+          <li class="disabled">4K Ultra HD</li>
+          <li class="disabled">Offline downloads</li>
+          <li class="disabled">Dolby Atmos</li>
+        </ul>
+        <button class="btn-secondary">Get Essential</button>
+      </div>
+      <!-- Popular -->
+      <div class="price-card featured" aria-label="Most popular plan">
+        <div class="popular-badge">Most Popular</div>
+        <div class="price-name">Premium</div>
+        <div class="price-amount"><sup>$</sup>15</div>
+        <div class="price-period">per month · billed monthly</div>
+        <ul class="price-features">
+          <li>Full library access</li>
+          <li>4K Ultra HD + HDR</li>
+          <li>2 screens at once</li>
+          <li>4 user profiles</li>
+          <li>Offline downloads (25 titles)</li>
+          <li>Dolby Atmos audio</li>
+          <li class="disabled">Family sharing (6 profiles)</li>
+        </ul>
+        <button class="btn-secondary">Start Free Trial</button>
+      </div>
+      <!-- Ultimate -->
+      <div class="price-card">
+        <div class="price-name">Ultimate</div>
+        <div class="price-amount"><sup>$</sup>22</div>
+        <div class="price-period">per month · billed monthly</div>
+        <ul class="price-features">
+          <li>Full library access</li>
+          <li>4K Ultra HD + HDR</li>
+          <li>4 screens at once</li>
+          <li>6 user profiles</li>
+          <li>Unlimited downloads</li>
+          <li>Dolby Atmos audio</li>
+          <li>Early access to originals</li>
+        </ul>
+        <button class="btn-secondary">Get Ultimate</button>
+      </div>
+    </div>
+    <p class="pricing-note reveal">All plans include a 30-day free trial. No credit card required to start. Cancel anytime.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq" aria-label="Frequently asked questions">
+  <div class="container">
+    <div class="section-label"><span>FAQs</span></div>
+    <h2 class="section-title reveal">Got questions?<br>We've got answers.</h2>
+    <div class="faq-list reveal" role="list">
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+          What is StreamVault and how does it work?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" role="region">
+          <p>StreamVault is an on-demand streaming service with over 40,000 films, series, and documentaries. Once you create an account and choose a plan, you can start watching instantly on any device — your smart TV, laptop, tablet, or phone. No hardware required.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+          How does the free trial work?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" role="region">
+          <p>Your 30-day free trial gives you full access to your chosen plan with no payment information required up front. At the end of the trial, you'll receive an email prompting you to choose whether to continue. We'll never charge you without notice.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+          Can I cancel my subscription at any time?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" role="region">
+          <p>Absolutely. There are no long-term contracts or cancellation fees. You can cancel your subscription at any time from your account settings — and you'll continue to have access until the end of your current billing period.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+          What devices can I watch on?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" role="region">
+          <p>StreamVault works on virtually any internet-connected device: smart TVs (Samsung, LG, Sony, etc.), streaming sticks (Roku, Fire TV, Chromecast), game consoles (PS5, Xbox), iOS and Android phones and tablets, and any web browser on Mac or PC.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+          Is the content available in my country?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" role="region">
+          <p>StreamVault is available in over 190 countries. While the core library is available globally, some content may vary by region due to licensing agreements. Our catalogue continues to expand, and we work hard to bring as much content to as many regions as possible.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+          How do I share with my family?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" role="region">
+          <p>The Ultimate plan supports up to 6 individual profiles under one account. Each profile has its own personalised feed, watch history, and optional PIN protection. Profiles can be customised for adults or set up with children's content filters for younger viewers.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" aria-label="Call to action">
+  <div class="container final-cta-content">
+    <div class="urgency-badge">
+      🎬 &nbsp;30-day free trial — no credit card needed
+    </div>
+    <h2>Start watching<br><em style="font-style:italic;color:var(--gold)">tonight.</em></h2>
+    <p>Join 48 million members. Cancel whenever you want.</p>
+    <div class="final-form">
+      <label for="final-email" class="sr-only">Enter your email</label>
+      <input
+        type="email" id="final-email"
+        class="hero-input"
+        placeholder="Your email address"
+        aria-label="Email address"
+      >
+      <button class="btn-primary" onclick="handleCTA(event)">Unlock Free Access →</button>
+    </div>
+    <p class="final-note">By signing up, you agree to our Terms of Service and Privacy Policy.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="logo">Stream<span>Vault</span></a>
+        <p>The home of extraordinary cinema and storytelling. Stream, download, and discover — everywhere you go.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Originals</a></li>
+          <li><a href="#">Download App</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Account</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 StreamVault. All rights reserved. This is a design concept.</p>
+      <p style="font-size:13px;color:var(--faint);">Built with ♥ for storytellers everywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* NAV SCROLL */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  /* MOBILE MENU */
+  function toggleMenu() {
+    const links = document.querySelector('.nav-links');
+    const open = links.style.display === 'flex';
+    links.style.display = open ? 'none' : 'flex';
+    links.style.flexDirection = 'column';
+    links.style.position = 'fixed';
+    links.style.top = '70px';
+    links.style.left = '0';
+    links.style.right = '0';
+    links.style.background = 'rgba(5,5,7,0.97)';
+    links.style.padding = '24px';
+    links.style.gap = '20px';
+    links.style.backdropFilter = 'blur(20px)';
+    links.style.borderBottom = '1px solid rgba(255,255,255,0.07)';
+  }
+
+  /* FAQ ACCORDION */
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el => {
+      el.classList.remove('open');
+      el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+    });
+    if (!isOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  /* CONTENT TABS */
+  function switchTab(btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+  }
+
+  /* CTA HANDLER */
+  function handleCTA(e) {
+    const form = e.target.closest('.hero-form, .final-form');
+    const input = form ? form.querySelector('input') : null;
+    const email = input ? input.value.trim() : '';
+    if (!email || !email.includes('@')) {
+      if (input) {
+        input.style.borderColor = 'rgba(232,100,100,0.6)';
+        input.placeholder = 'Please enter a valid email';
+        setTimeout(() => {
+          input.style.borderColor = '';
+          input.placeholder = input.id === 'final-email' ? 'Your email address' : 'Enter your email address';
+        }, 2000);
+      }
+      return;
+    }
+    const btn = e.target;
+    btn.textContent = '✓ You\'re in!';
+    btn.style.background = '#4ade80';
+    btn.style.color = '#000';
+    btn.disabled = true;
+    if (input) { input.value = ''; input.placeholder = 'Welcome aboard!'; }
+    setTimeout(() => {
+      btn.textContent = btn.id === 'final-btn' ? 'Unlock Free Access →' : 'Get Started Free →';
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.disabled = false;
+    }, 3500);
+  }
+
+  /* SCROLL REVEAL */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* Smooth number counter animation for stats */
+  const statNums = document.querySelectorAll('.stat-num');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  statNums.forEach(el => counterObserver.observe(el));
+</script>
+</body>
+</html>
